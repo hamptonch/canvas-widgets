@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classroom Tic-Tac-Toe Learning Activity</title>
+<style>
+  :root {
+    --bg-color: #f0f4f8;
+    --card-bg: #ffffff;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --x-color: #ef4444;
+    --x-bg: #fef2f2;
+    --o-color: #0ea5e9;
+    --o-bg: #f0f9ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #cbd5e1;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 12px;
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 600px;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 2px solid var(--bg-color);
+    padding-bottom: 12px;
+  }
+
+  header h1 {
+    font-size: 1.5rem;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* Controls & Settings */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-color);
+    padding: 10px 14px;
+    border-radius: 10px;
+  }
+
+  .mode-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  select, button {
+    font-size: 0.9rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: #fff;
+    color: var(--text-main);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  select:focus, button:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  button.primary-btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+  }
+
+  button.primary-btn:hover {
+    background: var(--primary-hover);
+  }
+
+  button.check-btn {
+    background: var(--success);
+    color: #fff;
+    border: none;
+  }
+
+  button.check-btn:hover {
+    background: #059669;
+  }
+
+  button.reset-btn {
+    background: #64748b;
+    color: #fff;
+    border: none;
+  }
+
+  button.reset-btn:hover {
+    background: #475569;
+  }
+
+  /* Scoreboard & Turn Indicator */
+  .status-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .score-box {
+    flex: 1;
+    text-align: center;
+    padding: 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .score-x {
+    background: var(--x-bg);
+    color: var(--x-color);
+  }
+
+  .score-x.active {
+    border-color: var(--x-color);
+    transform: scale(1.03);
+  }
+
+  .score-o {
+    background: var(--o-bg);
+    color: var(--o-color);
+  }
+
+  .score-o.active {
+    border-color: var(--o-color);
+    transform: scale(1.03);
+  }
+
+  .turn-banner {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 8px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: var(--primary);
+  }
+
+  /* Tic Tac Toe Grid */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .cell {
+    background: var(--bg-color);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    position: relative;
+  }
+
+  .cell:hover:not(.taken) {
+    background: #e2e8f0;
+    transform: translateY(-2px);
+  }
+
+  .cell.x {
+    color: var(--x-color);
+    background: var(--x-bg);
+    border-color: var(--x-color);
+  }
+
+  .cell.o {
+    color: var(--o-color);
+    background: var(--o-bg);
+    border-color: var(--o-color);
+  }
+
+  .cell.win {
+    background: #fef08a !important;
+    border-color: #eab308 !important;
+    animation: pulse 0.8s infinite alternate;
+  }
+
+  .cell .cell-num {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  /* Quiz Modal / Inline Panel */
+  .quiz-box {
+    display: none;
+    background: #fffbeb;
+    border: 2px solid var(--warning);
+    border-radius: 12px;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .quiz-box.visible {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: #b45309;
+    font-size: 0.95rem;
+  }
+
+  .quiz-question {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  @media (max-width: 450px) {
+    .quiz-options {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .option-btn {
+    text-align: left;
+    padding: 10px 12px;
+    background: #fff;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .option-btn:hover {
+    border-color: var(--primary);
+    background: #eef2ff;
+  }
+
+  .option-btn.selected {
+    border-color: var(--primary);
+    background: #e0e7ff;
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  .option-btn.incorrect {
+    border-color: var(--x-color);
+    background: #fee2e2;
+    color: #991b1b;
+  }
+
+  /* Custom Question Editor Drawer */
+  .editor-panel {
+    display: none;
+    background: var(--bg-color);
+    border-radius: 12px;
+    padding: 14px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .editor-panel.visible {
+    display: flex;
+  }
+
+  .editor-panel textarea {
+    width: 100%;
+    height: 110px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    resize: vertical;
+  }
+
+  .action-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding-top: 8px;
+    border-top: 2px solid var(--bg-color);
+  }
+
+  .feedback-msg {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-height: 22px;
+    color: var(--primary);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎯 Classroom Tic-Tac-Toe</h1>
+    <p>Answer a question correctly to claim your square!</p>
+  </header>
+
+  <div class="controls-bar">
+    <div class="mode-group">
+      <label for="opponentSelect" style="font-size:0.85rem; font-weight:700;">Mode:</label>
+      <select id="opponentSelect">
+        <option value="2p">2 Players (Student vs Student)</option>
+        <option value="ai">1 Player (vs Computer)</option>
+      </select>
+    </div>
+
+    <div class="mode-group">
+      <label for="topicSelect" style="font-size:0.85rem; font-weight:700;">Topic:</label>
+      <select id="topicSelect">
+        <option value="math">Math Facts</option>
+        <option value="science">Science</option>
+        <option value="ela">Grammar & ELA</option>
+        <option value="custom">Custom Teacher Questions</option>
+      </select>
+    </div>
+
+    <button id="toggleEditorBtn" type="button" style="font-size:0.8rem;">✏️ Edit Questions</button>
+  </div>
+
+  <!-- Custom Question Editor -->
+  <div id="editorPanel" class="editor-panel">
+    <div style="font-size:0.85rem; font-weight:700;">
+      Custom Questions (Format: <code>Question | Correct Answer | Wrong 1 | Wrong 2 | Wrong 3</code> — one per line):
+    </div>
+    <textarea id="customQuestionsInput">What is 7 × 8? | 56 | 54 | 48 | 64
+Which planet is known as the Red Planet? | Mars | Venus | Jupiter | Saturn
+What is the past tense of "run"? | Ran | Runned | Running | Runs
+How many continents are on Earth? | 7 | 5 | 6 | 8
+What gas do plants absorb from the air? | Carbon Dioxide | Oxygen | Nitrogen | Helium
+What is 144 ÷ 12? | 12 | 11 | 14 | 10
+Which word is a synonym for "happy"? | Joyful | Angry | Tired | Sad
+What state of matter is ice? | Solid | Liquid | Gas | Plasma
+What is 25% of 80? | 20 | 15 | 25 | 40</textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button id="saveCustomBtn" class="primary-btn" type="button">Save & Apply Custom Questions</button>
+    </div>
+  </div>
+
+  <!-- Scoreboard -->
+  <div class="status-panel">
+    <div id="scoreXBox" class="score-box score-x active">Player X: <span id="scoreX">0</span></div>
+    <div id="scoreOBox" class="score-box score-o">Player O: <span id="scoreO">0</span></div>
+  </div>
+
+  <div id="turnBanner" class="turn-banner">Player X's Turn — Click a square!</div>
+
+  <!-- Interactive Quiz Challenge Box -->
+  <div id="quizBox" class="quiz-box">
+    <div class="quiz-header">
+      <span id="quizPromptTitle">Square #1 Challenge</span>
+      <button id="cancelQuizBtn" type="button" style="padding:2px 8px; font-size:0.8rem;">Cancel</button>
+    </div>
+    <div id="quizQuestion" class="quiz-question">Question text goes here?</div>
+    <div id="quizOptions" class="quiz-options"></div>
+  </div>
+
+  <!-- 3x3 Board -->
+  <div class="board" id="board">
+    <div class="cell" data-index="0"><span class="cell-num">1</span></div>
+    <div class="cell" data-index="1"><span class="cell-num">2</span></div>
+    <div class="cell" data-index="2"><span class="cell-num">3</span></div>
+    <div class="cell" data-index="3"><span class="cell-num">4</span></div>
+    <div class="cell" data-index="4"><span class="cell-num">5</span></div>
+    <div class="cell" data-index="5"><span class="cell-num">6</span></div>
+    <div class="cell" data-index="6"><span class="cell-num">7</span></div>
+    <div class="cell" data-index="7"><span class="cell-num">8</span></div>
+    <div class="cell" data-index="8"><span class="cell-num">9</span></div>
+  </div>
+
+  <div id="feedbackMsg" class="feedback-msg"></div>
+
+  <!-- Action Buttons -->
+  <div class="action-footer">
+    <button id="checkAnswersBtn" class="check-btn" type="button">✅ Check Answers</button>
+    <button id="nextRoundBtn" class="primary-btn" type="button">🔄 New Round</button>
+    <button id="resetAllBtn" class="reset-btn" type="button">🗑️ Reset Game & Scores</button>
+  </div>
+</div>
+
+<script>
+  // Built-in Question Banks
+  const questionBanks = {
+    math: [
+      { q: "What is 8 × 7?", a: "56", options: ["56", "54", "63", "49"] },
+      { q: "What is 15 + 27?", a: "42", options: ["42", "32", "52", "41"] },
+      { q: "What is 81 ÷ 9?", a: "9", options: ["9", "8", "7", "6"] },
+      { q: "What is 100 - 37?", a: "63", options: ["63", "73", "67", "53"] },
+      { q: "Which fraction is equal to 1/2?", a: "3/6", options: ["3/6", "2/5", "3/4", "1/3"] },
+      { q: "What is 12 × 5?", a: "60", options: ["60", "50", "55", "65"] },
+      { q: "How many sides does a hexagon have?", a: "6", options: ["6", "5", "7", "8"] },
+      { q: "What is 45 ÷ 5?", a: "9", options: ["9", "8", "7", "10"] },
+      { q: "What is 34 + 19?", a: "53", options: ["53", "43", "52", "63"] }
+    ],
+    science: [
+      { q: "What force pulls objects toward Earth?", a: "Gravity", options: ["Gravity", "Magnetism", "Friction", "Inertia"] },
+      { q: "What do plants need for photosynthesis?", a: "Sunlight", options: ["Sunlight", "Moonlight", "Salt", "Sand"] },
+      { q: "What is H2O commonly known as?", a: "Water", options: ["Water", "Oxygen", "Salt", "Helium"] },
+      { q: "Which organ pumps blood through the body?", a: "Heart", options: ["Heart", "Lungs", "Brain", "Stomach"] },
+      { q: "What is the center of our solar system?", a: "The Sun", options: ["The Sun", "Earth", "The Moon", "Mars"] },
+      { q: "Which animal is a mammal?", a: "Dolphin", options: ["Dolphin", "Shark", "Frog", "Eagle"] },
+      { q: "What happens when water freezes?", a: "It turns to ice", options: ["It turns to ice", "It evaporates", "It boils", "It disappears"] },
+      { q: "How many legs does an insect have?", a: "6", options: ["6", "8", "4", "10"] },
+      { q: "Which planet has prominent rings?", a: "Saturn", options: ["Saturn", "Mercury", "Mars", "Venus"] }
+    ],
+    ela: [
+      { q: "Which word is a noun?", a: "Teacher", options: ["Teacher", "Run", "Quickly", "Blue"] },
+      { q: "Which word is an adjective?", a: "Sparkly", options: ["Sparkly", "Jump", "Desk", "Softly"] },
+      { q: "What punctuation ends a question?", a: "Question mark (?)", options: ["Question mark (?)", "Period (.)", "Comma (,)", "Exclamation (!)"] },
+      { q: "Which word is an antonym for 'ancient'?", a: "Modern", options: ["Modern", "Old", "Historic", "Antique"] },
+      { q: "Identify the verb: 'The dog barked loudly.'", a: "Barked", options: ["Barked", "Dog", "Loudly", "The"] },
+      { q: "Which spelling is correct?", a: "Because", options: ["Because", "Becuz", "Becuase", "Beacuse"] },
+      { q: "What is the plural of 'child'?", a: "Children", options: ["Children", "Childs", "Childes", "Childrens"] },
+      { q: "Which word is a pronoun?", a: "They", options: ["They", "Apple", "Sing", "Happy"] },
+      { q: "What is a group of lines in a poem called?", a: "Stanza", options: ["Stanza", "Paragraph", "Chapter", "Sentence"] }
+    ],
+    custom: []
+  };
+
+  // State
+  let boardState = Array(9).fill(null);
+  let currentPlayer = "X";
+  let gameActive = true;
+  let scores = { X: 0, O: 0 };
+  let activeCellIndex = null;
+  let currentQuestionObj = null;
+  let selectedOption = null;
+  let usedQuestionIndices = [];
+
+  const winCombos = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  // DOM Elements
+  const cells = document.querySelectorAll(".cell");
+  const turnBanner = document.getElementById("turnBanner");
+  const scoreXEl = document.getElementById("scoreX");
+  const scoreOEl = document.getElementById("scoreO");
+  const scoreXBox = document.getElementById("scoreXBox");
+  const scoreOBox = document.getElementById("scoreOBox");
+  const quizBox = document.getElementById("quizBox");
+  const quizPromptTitle = document.getElementById("quizPromptTitle");
+  const quizQuestion = document.getElementById("quizQuestion");
+  const quizOptions = document.getElementById("quizOptions");
+  const feedbackMsg = document.getElementById("feedbackMsg");
+  const opponentSelect = document.getElementById("opponentSelect");
+  const topicSelect = document.getElementById("topicSelect");
+  const editorPanel = document.getElementById("editorPanel");
+  const customQuestionsInput = document.getElementById("customQuestionsInput");
+
+  // Parse custom questions on load
+  function parseCustomQuestions() {
+    const lines = customQuestionsInput.value.split("\n").map(l => l.trim()).filter(Boolean);
+    const parsed = [];
+    lines.forEach(line => {
+      const parts = line.split("|").map(p => p.trim());
+      if (parts.length >= 3) {
+        parsed.push({
+          q: parts[0],
+          a: parts[1],
+          options: parts.slice(1)
+        });
+      }
+    });
+    questionBanks.custom = parsed.length > 0 ? parsed : questionBanks.math;
+  }
+  parseCustomQuestions();
+
+  // Shuffle helper
+  function shuffle(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Get a question for the selected topic
+  function getNextQuestion() {
+    const topic = topicSelect.value;
+    const bank = questionBanks[topic] && questionBanks[topic].length > 0
+      ? questionBanks[topic]
+      : questionBanks.math;
+
+    if (usedQuestionIndices.length >= bank.length) {
+      usedQuestionIndices = [];
+    }
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * bank.length);
+    } while (usedQuestionIndices.includes(idx) && usedQuestionIndices.length < bank.length);
+
+    usedQuestionIndices.push(idx);
+    return bank[idx];
+  }
+
+  // Update Turn UI
+  function updateTurnUI() {
+    if (!gameActive) return;
+    const isAI = opponentSelect.value === "ai" && currentPlayer === "O";
+    turnBanner.textContent = isAI
+      ? "Computer (O) is thinking..."
+      : `Player ${currentPlayer}'s Turn — Click an open square!`;
+
+    scoreXBox.classList.toggle("active", currentPlayer === "X");
+    scoreOBox.classList.toggle("active", currentPlayer === "O");
+  }
+
+  // Cell Click Handler
+  cells.forEach(cell => {
+    cell.addEventListener("click", () => {
+      const idx = parseInt(cell.dataset.index, 10);
+      if (!gameActive || boardState[idx] !== null) return;
+      if (opponentSelect.value === "ai" && currentPlayer === "O") return;
+
+      openQuestionForCell(idx);
+    });
+  });
+
+  function openQuestionForCell(idx) {
+    activeCellIndex = idx;
+    selectedOption = null;
+    currentQuestionObj = getNextQuestion();
+
+    quizPromptTitle.textContent = `Player ${currentPlayer} — Square #${idx + 1} Challenge`;
+    quizQuestion.textContent = currentQuestionObj.q;
+    quizOptions.innerHTML = "";
+    feedbackMsg.textContent = "Select an answer, then click 'Check Answers'!";
+
+    const shuffledOptions = shuffle(currentQuestionObj.options);
+    shuffledOptions.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedOption = opt;
+      });
+      quizOptions.appendChild(btn);
+    });
+
+    quizBox.classList.add("visible");
+  }
+
+  // Check Answers Button Handler
+  document.getElementById("checkAnswersBtn").addEventListener("click", () => {
+    if (!quizBox.classList.contains("visible") || activeCellIndex === null) {
+      feedbackMsg.textContent = "Click a square on the board first to get a question!";
+      return;
+    }
+
+    if (!selectedOption) {
+      feedbackMsg.textContent = "⚠️ Please choose an answer option before checking!";
+      return;
+    }
+
+    const optionButtons = document.querySelectorAll(".option-btn");
+    optionButtons.forEach(btn => {
+      btn.disabled = true;
+      if (btn.textContent === currentQuestionObj.a) {
+        btn.classList.add("correct");
+      } else if (btn.textContent === selectedOption && selectedOption !== currentQuestionObj.a) {
+        btn.classList.add("incorrect");
+      }
+    });
+
+    const isCorrect = selectedOption === currentQuestionObj.a;
+
+    setTimeout(() => {
+      quizBox.classList.remove("visible");
+      if (isCorrect) {
+        feedbackMsg.textContent = `✅ Correct! Player ${currentPlayer} claims Square #${activeCellIndex + 1}!`;
+        placeMark(activeCellIndex, currentPlayer);
+      } else {
+        feedbackMsg.textContent = `❌ Incorrect! The answer was "${currentQuestionObj.a}". Turn passes!`;
+        switchPlayer();
+      }
+      activeCellIndex = null;
+    }, 1100);
+  });
+
+  // Cancel Quiz
+  document.getElementById("cancelQuizBtn").addEventListener("click", () => {
+    quizBox.classList.remove("visible");
+    activeCellIndex = null;
+    feedbackMsg.textContent = "";
+  });
+
+  // Place Mark & Check Win
+  function placeMark(idx, player) {
+    boardState[idx] = player;
+    const cell = cells[idx];
+    cell.classList.add("taken", player.toLowerCase());
+    cell.innerHTML = `<span class="cell-num">${idx + 1}</span>${player}`;
+
+    const winLine = checkWinner(player);
+    if (winLine) {
+      gameActive = false;
+      scores[player]++;
+      scoreXEl.textContent = scores.X;
+      scoreOEl.textContent = scores.O;
+      winLine.forEach(i => cells[i].classList.add("win"));
+      turnBanner.textContent = `🎉 Player ${player} Wins the Round!`;
+      feedbackMsg.textContent = "Click 'New Round' to play again!";
+      return;
+    }
+
+    if (!boardState.includes(null)) {
+      gameActive = false;
+      turnBanner.textContent = "🤝 It's a Tie Game!";
+      feedbackMsg.textContent = "Great effort! Click 'New Round' to play again.";
+      return;
+    }
+
+    switchPlayer();
+  }
+
+  function switchPlayer() {
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    updateTurnUI();
+
+    if (gameActive && opponentSelect.value === "ai" && currentPlayer === "O") {
+      setTimeout(makeAIMove, 750);
+    }
+  }
+
+  function makeAIMove() {
+    if (!gameActive) return;
+    const emptyIndices = boardState
+      .map((val, i) => (val === null ? i : null))
+      .filter(i => i !== null);
+
+    if (emptyIndices.length === 0) return;
+
+    // Smart-ish AI: win or block if possible, else random
+    let chosenIdx = findBestMove("O") ?? findBestMove("X") ?? emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    feedbackMsg.textContent = `🤖 Computer (O) answered correctly and claimed Square #${chosenIdx + 1}!`;
+    placeMark(chosenIdx, "O");
+  }
+
+  function findBestMove(player) {
+    for (const [a, b, c] of winCombos) {
+      const line = [boardState[a], boardState[b], boardState[c]];
+      if (line.filter(v => v === player).length === 2 && line.includes(null)) {
+        if (boardState[a] === null) return a;
+        if (boardState[b] === null) return b;
+        if (boardState[c] === null) return c;
+      }
+    }
+    return null;
+  }
+
+  function checkWinner(player) {
+    for (const combo of winCombos) {
+      if (combo.every(idx => boardState[idx] === player)) {
+        return combo;
+      }
+    }
+    return null;
+  }
+
+  // New Round (Keep Scores)
+  function startNewRound() {
+    boardState = Array(9).fill(null);
+    currentPlayer = "X";
+    gameActive = true;
+    activeCellIndex = null;
+    quizBox.classList.remove("visible");
+    feedbackMsg.textContent = "";
+
+    cells.forEach((cell, idx) => {
+      cell.className = "cell";
+      cell.innerHTML = `<span class="cell-num">${idx + 1}</span>`;
+    });
+
+    updateTurnUI();
+  }
+
+  document.getElementById("nextRoundBtn").addEventListener("click", startNewRound);
+
+  // Full Reset
+  document.getElementById("resetAllBtn").addEventListener("click", () => {
+    scores = { X: 0, O: 0 };
+    scoreXEl.textContent = "0";
+    scoreOEl.textContent = "0";
+    usedQuestionIndices = [];
+    startNewRound();
+    feedbackMsg.textContent = "Game and scores have been reset!";
+  });
+
+  // Editor Toggle & Save
+  document.getElementById("toggleEditorBtn").addEventListener("click", () => {
+    editorPanel.classList.toggle("visible");
+  });
+
+  document.getElementById("saveCustomBtn").addEventListener("click", () => {
+    parseCustomQuestions();
+    topicSelect.value = "custom";
+    usedQuestionIndices = [];
+    editorPanel.classList.remove("visible");
+    startNewRound();
+    feedbackMsg.textContent = "✅ Custom questions saved and active!";
+  });
+
+  topicSelect.addEventListener("change", () => {
+    usedQuestionIndices = [];
+    startNewRound();
+  });
+
+  opponentSelect.addEventListener("change", startNewRound);
+</script>
+</body>
+</html>
